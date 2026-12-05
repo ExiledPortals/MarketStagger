@@ -1,0 +1,11 @@
+{
+  "id": "marketStagger",
+  "name": "Market Stagger",
+  "author": "Portals",
+  "utility": true,
+  "version": {"major":0, "minor":1, "patch":0},
+  "description": "Prototype: advances each market once every few campaign ticks instead of every tick, to cut the campaign's per-frame cost.",
+  "gameVersion": "0.98.5a",
+  "jars": ["jars/MarketStagger.jar"],
+  "modPlugin": "marketstagger.MarketStaggerModPlugin"
+}

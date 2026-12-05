@@ -1,0 +1,31 @@
+<#
+.SYNOPSIS
+  Build Market Stagger and package it as dist\MarketStagger-<version>.zip, ready to unzip into a mods folder.
+#>
+$ErrorActionPreference = 'Stop'
+$jdk = 'C:\Program Files\Java\jdk-17\bin'
+$root = $PSScriptRoot
+
+& (Join-Path $root 'build.ps1')
+
+$modInfo = Get-Content (Join-Path $root 'mod_info.json') -Raw | ConvertFrom-Json
+$version = '{0}.{1}.{2}' -f $modInfo.version.major, $modInfo.version.minor, $modInfo.version.patch
+
+$dist = Join-Path $root 'dist'
+$stage = Join-Path $dist 'stage'
+$modFolder = Join-Path $stage 'Market Stagger'
+Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $modFolder | Out-Null
+
+Copy-Item (Join-Path $root 'mod_info.json') $modFolder
+Copy-Item (Join-Path $root 'data') $modFolder -Recurse
+Copy-Item (Join-Path $root 'jars') $modFolder -Recurse
+$readme = (Get-Content (Join-Path $root 'release-readme.txt') -Raw).Replace('{VERSION}', $version)
+[IO.File]::WriteAllText((Join-Path $modFolder 'README.txt'), $readme, (New-Object System.Text.UTF8Encoding($false)))
+
+$zipPath = Join-Path $dist "MarketStagger-$version.zip"
+Remove-Item -Force $zipPath -ErrorAction SilentlyContinue
+& "$jdk\jar.exe" --create --no-manifest --file $zipPath -C $stage 'Market Stagger'
+if ($LASTEXITCODE -ne 0) { throw 'zip failed' }
+Remove-Item -Recurse -Force $stage
+Write-Host "Packaged $zipPath"
